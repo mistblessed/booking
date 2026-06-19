@@ -1,4 +1,4 @@
-from sqlalchemy import select, insert
+from sqlalchemy import select, insert, update, delete
 from pydantic import BaseModel
 
 class BaseRepository:
@@ -24,6 +24,16 @@ class BaseRepository:
                 .returning(self.model))
         result = await self.session.execute(stmt)
         return result.scalar_one()
+    
+    async def edit(self, data: BaseModel, is_path: bool = False, **filter_by):
+        edit = (update(self.model)
+                .filter_by(**filter_by)
+                .values(**data.model_dump(exclude_unset=is_path)))
+        await self.session.execute(edit)
         
+    
+    async def delete(self, **filter_by):
+        delete_model = delete(self.model).filter_by(**filter_by)
+        await self.session.execute(delete_model)
     
 

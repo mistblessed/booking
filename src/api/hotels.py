@@ -1,11 +1,8 @@
 from fastapi import Query, APIRouter
-from sqlalchemy import insert, select, func
-import asyncio
 
 from src.schemas.hotels import Hotel, HotelPATCH
 from schemas.dependencies import PaginationDep
-from src.database import session_maker, engine
-from src.models.hotels import HotelsORM
+from src.database import session_maker
 from repositories.hotels import HotelsRepository
 
 
@@ -36,26 +33,23 @@ async def create_hotel(hotel_data: Hotel):
         return {'status': 'ok', 'data': result}
 
 @router_hotels.put('/{hotel_id}', summary='Изменить все параметры отеля')
-def update_hotel(hotel_id: int, hotel_data: Hotel):
-    global hotels
-    hotel = [hotel for hotel in hotels if hotel['id'] == hotel_id][0]
-    hotel['title'] = hotel_data.title
-    hotel['name'] = hotel_data.name
+async def update_hotel(hotel_id: int, hotel_data: Hotel):
+    async with session_maker() as session:
+        await HotelsRepository(session).edit(data=hotel_data, is_path=False, id=hotel_id)
+        await session.commit()
     return {'status': 'ok'}
 
 @router_hotels.patch('/{hotel_id}', summary='Изменить часть параметров отеля')
-def update_patch_hotel(hotel_id: int, hotels_data: HotelPATCH):
-    global hotels
-    hotel = [hotel for hotel in hotels if hotel['id'] == hotel_id][0]
-    if hotels_data.title:
-        hotel['title'] = hotels_data.title
-    if hotels_data.name:
-        hotel['name'] = hotels_data.name
+async def update_patch_hotel(hotel_id: int, hotels_data: HotelPATCH):
+    async with session_maker() as session:
+        await HotelsRepository(session).edit(data=hotels_data, is_path=True, id=hotel_id)
+        await session.commit()
     return {'status': 'ok'} 
 
 
 @router_hotels.delete('/{hotel_id}', summary='Удалить отель', description='Позволяет удалить один отель')
-def delete_hotel(hotel_id: int):
-    global hotels
-    hotels = [hotel for hotel in hotels if hotel['id'] != hotel_id]
+async def delete_hotel(hotel_id: int):
+    async with session_maker() as session:
+        await HotelsRepository(session).delete(id=hotel_id)
+        await session.commit()
     return {'status': 'ok'}
