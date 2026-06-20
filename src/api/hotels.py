@@ -3,7 +3,7 @@ from fastapi import Query, APIRouter
 from src.schemas.hotels import HotelAdd, HotelPATCH
 from schemas.dependencies import PaginationDep
 from src.database import session_maker
-from repositories.hotels import HotelsRepository
+from src.repositories.hotels import HotelsRepository
 
 
 

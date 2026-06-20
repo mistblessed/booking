@@ -12,7 +12,7 @@ class BaseRepository:
     async def get_all(self, *args, **kwargs):
         quary = select(self.model)
         result = await self.session.execute(quary)     
-        return [self.schema.model_validate(row, from_attributes=True) for row in result.scalars().all()]
+        return [self.schema.model_validate(row) for row in result.scalars().all()]
     
     async def get_one_or_none(self, **filter_by):
         quary = select(self.model).filter_by(**filter_by)
@@ -20,14 +20,17 @@ class BaseRepository:
         row = result.scalars().one_or_none()
         if row is None:
             return None
-        return self.schema.model_validate(row, from_attributes=True)
+        return self.schema.model_validate(row)
     
     async def add(self, data: BaseModel):
         stmt = (insert(self.model)
                 .values(**data.model_dump())
                 .returning(self.model))
-        row = await self.session.execute(stmt)
-        return self.schema.model_validate(row, from_attributes=True)
+        result = await self.session.execute(stmt)
+        row = result.scalars().one_or_none()
+        if row is None:
+            return None
+        return self.schema.model_validate(row)
     
     async def edit(self, data: BaseModel, is_path: bool = False, **filter_by):
         edit = (update(self.model)
