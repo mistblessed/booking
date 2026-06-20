@@ -1,4 +1,5 @@
 from sqlalchemy import select, func
+from src.schemas.hotels import Hotel
 
 
 from repositories.base import BaseRepository
@@ -6,6 +7,7 @@ from src.models.hotels import HotelsORM
 
 class HotelsRepository(BaseRepository):
     model = HotelsORM
+    schema = Hotel
 
     async def get_all(self, 
                       location, 
@@ -23,5 +25,5 @@ class HotelsRepository(BaseRepository):
             .offset(offset))
         result = await self.session.execute(quary)
 
-        return result.scalars().all()
+        return [Hotel.model_validate(hotel, from_attributes=True) for hotel in result.scalars().all()]
     

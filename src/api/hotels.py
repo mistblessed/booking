@@ -1,6 +1,6 @@
 from fastapi import Query, APIRouter
 
-from src.schemas.hotels import Hotel, HotelPATCH
+from src.schemas.hotels import HotelAdd, HotelPATCH
 from schemas.dependencies import PaginationDep
 from src.database import session_maker
 from repositories.hotels import HotelsRepository
@@ -26,14 +26,14 @@ async def get_hotels(
     
 
 @router_hotels.post('', summary='Добавить отель')
-async def create_hotel(hotel_data: Hotel):
+async def create_hotel(hotel_data: HotelAdd):
     async with session_maker() as session:
         result = await HotelsRepository(session).add(hotel_data)
         await session.commit()
         return {'status': 'ok', 'data': result}
 
 @router_hotels.put('/{hotel_id}', summary='Изменить все параметры отеля')
-async def update_hotel(hotel_id: int, hotel_data: Hotel):
+async def update_hotel(hotel_id: int, hotel_data: HotelAdd):
     async with session_maker() as session:
         await HotelsRepository(session).edit(data=hotel_data, is_path=False, id=hotel_id)
         await session.commit()
@@ -53,3 +53,9 @@ async def delete_hotel(hotel_id: int):
         await HotelsRepository(session).delete(id=hotel_id)
         await session.commit()
     return {'status': 'ok'}
+
+@router_hotels.get('/{hotel_id}', summary='Получить один отель')
+async def get_one_hotel(hotel_id: int):
+    async with session_maker() as session:
+        return await HotelsRepository(session).get_one_or_none(id=hotel_id)
+        
