@@ -16,5 +16,7 @@ class UsersRepository(BaseRepository):
         result = await self.session.execute(quary)
         row = result.scalars().one()
         return UserWithHash.model_validate(row)
+    
+    
 
 

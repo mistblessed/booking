@@ -25,8 +25,9 @@ class UserWithHash(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 class User(BaseModel):
+    id: int
     email: str
-    password: str
+    login: str
 
     model_config = ConfigDict(from_attributes=True)
 

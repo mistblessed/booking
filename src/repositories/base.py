@@ -9,10 +9,14 @@ class BaseRepository:
     def __init__(self, session):
         self.session = session
 
-    async def get_all(self, *args, **kwargs):
-        quary = select(self.model)
+    async def get_filtered(self, **filter_by):
+        quary = select(self.model).filter_by(**filter_by)
         result = await self.session.execute(quary)     
         return [self.schema.model_validate(row) for row in result.scalars().all()]
+
+    async def get_all(self, *args, **kwargs):
+        return await self.get_filtered()
+        
     
     async def get_one_or_none(self, **filter_by):
         quary = select(self.model).filter_by(**filter_by)
@@ -35,7 +39,7 @@ class BaseRepository:
     async def edit(self, data: BaseModel, is_path: bool = False, **filter_by):
         edit = (update(self.model)
                 .filter_by(**filter_by)
-                .values(**data.model_dump(exclude_unset=True)))
+                .values(**data.model_dump(exclude_unset=is_path)))
         await self.session.execute(edit)
         
     
