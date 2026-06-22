@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from pydantic import BaseModel, ConfigDict
 
 class BookingADDRequest(BaseModel):
@@ -9,6 +9,7 @@ class BookingADDRequest(BaseModel):
 class BookingRequest(BookingADDRequest):
     users_id: int
     price: int
+    created_at: datetime
 
     
 class Booking(BookingRequest):

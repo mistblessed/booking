@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Body
+from datetime import date
+
+from fastapi import APIRouter, Body, Query
 
 from src.schemas.rooms import RoomsADD
 from schemas.dependencies import DBDep
@@ -7,9 +9,13 @@ router_rooms = APIRouter(prefix='/hotels', tags=['Комнаты'])
 
 @router_rooms.get('/{hotel_id}/rooms', 
                   summary='Получить все номера отеля')
-async def get_all_rooms(hotel_id: int, 
-                        db: DBDep):
-    rooms_data = await db.rooms.get_all(hotel_id=hotel_id)
+async def get_all_rooms(
+                hotel_id: int, 
+                db: DBDep,
+                date_from: date = Query(example="2026-06-20"),
+                date_to: date = Query(example="2026-06-28"),
+                ):
+    rooms_data = await db.rooms.get_filtered_by_time(hotel_id=hotel_id, date_from=date_from, date_to=date_to)
     return {'data': rooms_data}
     
 @router_rooms.get('/{hotels_id}/rooms/{rooms_id}', 

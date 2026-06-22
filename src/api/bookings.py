@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Request, Body
+from fastapi import APIRouter, Body
 
 from schemas.dependencies import DBDep, UserIdDep
 from src.schemas.bookings import BookingRequest, BookingADDRequest
@@ -24,6 +24,10 @@ async def add_booking(db: DBDep,
 
 @router_booking.get('', summary='Получить все бронирования')
 async def get_all_bookings(db: DBDep):
-    await db.bookings.get_all()
+    return await db.bookings.get_all()
+
+@router_booking.get('/me', summary='Пользователь получить свои бронирования')
+async def get_my_bookings(db: DBDep, user_id: UserIdDep):
+    return await db.bookings.get_filtered(users_id=user_id)
 
 
