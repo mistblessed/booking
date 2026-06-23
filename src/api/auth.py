@@ -2,8 +2,6 @@ from fastapi import APIRouter, HTTPException, Response
 
 from schemas.dependencies import DBDep, UserIdDep
 from services.auth import AuthService
-from src.repositories.users import UsersRepository
-from src.database import session_maker
 from src.schemas.users import UserRequestADD, UserADD, UserLogin
 
 router_auth = APIRouter(prefix='/auth', tags=['Авторизация'])

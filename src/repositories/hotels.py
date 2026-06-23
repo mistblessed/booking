@@ -1,29 +1,52 @@
+from datetime import date
+
 from sqlalchemy import select, func
+
+from src.repositories.utils import rooms_ids_for_booking
+from src.models.rooms import RoomsORM
 from src.schemas.hotels import Hotel
-
-
-from repositories.base import BaseRepository
+from src.repositories.base import BaseRepository
 from src.models.hotels import HotelsORM
 
 class HotelsRepository(BaseRepository):
     model = HotelsORM
     schema = Hotel
+        
+    async def get_filtered_by_time(
+            self,
+            date_from: date,
+            date_to: date,
+            location, 
+            title, 
+            limit,
+            offset
+            ) -> list[Hotel]:
+        rooms_ids_to_get = rooms_ids_for_booking(date_from=date_from, date_to=date_to)
 
-    async def get_all(self, 
-                      location, 
-                      title, 
-                      limit,
-                      offset):
-        quary = select(HotelsORM)
+        hotels_ids = (
+            select(RoomsORM.hotel_id)
+            .select_from(RoomsORM)
+            .filter(RoomsORM.id.in_(rooms_ids_to_get))
+        )
+
+        filtered_hotels = select(HotelsORM).filter(HotelsORM.id.in_(hotels_ids))
         if location:
-            quary = quary.where(func.lower(HotelsORM.location).contains(location.strip().lower()))
+            filtered_hotels = filtered_hotels.where(func.lower(HotelsORM.location).contains(location.strip().lower()))
         if title:
-            quary = quary.where(func.lower(HotelsORM.title).contains(title.strip().lower()))
-        quary = (
-            quary
+            filtered_hotels = filtered_hotels.where(func.lower(HotelsORM.title).contains(title.strip().lower()))
+        filtered_hotels = (
+            filtered_hotels
             .limit(limit)
             .offset(offset))
-        result = await self.session.execute(quary)
+        
+        result = await self.session.execute(filtered_hotels)
 
         return [Hotel.model_validate(hotel, from_attributes=True) for hotel in result.scalars().all()]
+
+        
+        
+
+        
+
+
     

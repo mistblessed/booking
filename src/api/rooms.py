@@ -3,7 +3,7 @@ from datetime import date
 from fastapi import APIRouter, Body, Query
 
 from src.schemas.rooms import RoomsADD
-from schemas.dependencies import DBDep
+from src.schemas.dependencies import DBDep
 
 router_rooms = APIRouter(prefix='/hotels', tags=['Комнаты'])
 

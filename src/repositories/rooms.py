@@ -1,13 +1,12 @@
 from datetime import date
 
 from pydantic import BaseModel
-from sqlalchemy import select, insert, func
+from sqlalchemy import select, insert
 
-from src.models.bookings import BookingsORM
+from src.repositories.utils import rooms_ids_for_booking
 from src.repositories.base import BaseRepository
 from src.models.rooms import RoomsORM
 from src.schemas.rooms import Rooms
-from src.database import engine
 
 class RoomsRepository(BaseRepository):
     model = RoomsORM
@@ -32,51 +31,12 @@ class RoomsRepository(BaseRepository):
         return self.schema.model_validate(row)
     
     async def get_filtered_by_time(
-    self,
-    hotel_id: int,
-    date_from: date,
-    date_to: date,
-):
-
-        rooms_cnt = (
-            select(
-                BookingsORM.rooms_id,
-                func.count().label("rooms_booked")
-            )
-            .filter(
-                BookingsORM.date_from <= date_to,
-                BookingsORM.date_to >= date_from
-            )
-            .group_by(BookingsORM.rooms_id)
-            .cte(name="rooms_cnt")
-        )
-        
-        rooms_left_table = (
-            select(
-                RoomsORM.id.label("room_id"),
-                (RoomsORM.quantity - func.coalesce(rooms_cnt.c.rooms_booked, 0)).label("rooms_left")
-            )
-            .select_from(RoomsORM)
-            .outerjoin(rooms_cnt, RoomsORM.id == rooms_cnt.c.rooms_id)
-            .cte(name="rooms_left_table")
-        )
-
-        rooms_ids_from_hotel = (
-            select(RoomsORM.id)
-            .select_from(RoomsORM)
-            .filter_by(hotel_id=hotel_id)
-            .subquery('rooms_ids_from_hotel')
-        )
-        
-        rooms_ids_to_get = (
-            select(rooms_left_table.c.room_id)
-            .filter(rooms_left_table.c.rooms_left > 0, 
-                    rooms_left_table.c.room_id.in_(rooms_ids_from_hotel),
-                    )
-        )
-        
-        #print(rooms_ids_to_get.compile(bind=engine, compile_kwargs={"literal_binds": True}))
-
+                    self,
+                    hotel_id: int,
+                    date_from: date,
+                    date_to: date,
+        ):
+        rooms_ids_to_get = rooms_ids_for_booking(hotel_id=hotel_id, date_from=date_from, date_to=date_to)
         return await self.get_filtered(RoomsORM.id.in_(rooms_ids_to_get))
         
 

@@ -1,7 +1,9 @@
+from datetime import date
+
 from fastapi import Query, APIRouter
 
 from src.schemas.hotels import HotelAdd, HotelPATCH
-from schemas.dependencies import DBDep, PaginationDep
+from src.schemas.dependencies import DBDep, PaginationDep
 
 
 router_hotels = APIRouter(prefix='/hotels', tags=['Отели'])
@@ -11,14 +13,19 @@ async def get_hotels(
             pagination: PaginationDep,
             db: DBDep,
             location: str | None = Query(None, description='Адрес отеля'),
-            title: str | None = Query(None, description="Название отеля")
+            title: str | None = Query(None, description="Название отеля"),
+            date_from: date = Query(example="2026-06-20"),
+            date_to: date = Query(example="2026-06-28"),
                ):
     per_page = pagination.per_page or 5
-    return await db.hotels.get_all(
+    return await db.hotels.get_filtered_by_time(
+            date_from=date_from,
+            date_to=date_to,
             location=location, 
             title=title, 
             limit=per_page or 5, 
-            offset=per_page * (pagination.page - 1))
+            offset=per_page * (pagination.page - 1)
+            )
     
 
 @router_hotels.post('', summary='Добавить отель')

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Body
 
-from schemas.dependencies import DBDep, UserIdDep
+from src.schemas.dependencies import DBDep, UserIdDep
 from src.schemas.bookings import BookingRequest, BookingADDRequest
 
 
