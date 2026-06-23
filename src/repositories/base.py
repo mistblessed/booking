@@ -39,6 +39,11 @@ class BaseRepository:
             return None
         return self.schema.model_validate(row)
     
+    async def add_bulk(self, data: list[BaseModel]):
+        stmt = (insert(self.model)
+                .values([item.model_dump() for item in data]))
+        await self.session.execute(stmt)
+    
     async def edit(self, data: BaseModel, is_path: bool = False, **filter_by):
         edit = (update(self.model)
                 .filter_by(**filter_by)

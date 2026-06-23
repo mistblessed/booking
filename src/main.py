@@ -10,6 +10,7 @@ from src.api.auth import router_auth
 from src.api.hotels import router_hotels
 from src.api.rooms import router_rooms
 from src.api.bookings import router_booking
+from src.api.facilities import router_facilities
 
 app = FastAPI()
 
@@ -17,6 +18,7 @@ app.include_router(router_auth)
 app.include_router(router_hotels)
 app.include_router(router_rooms)
 app.include_router(router_booking)
+app.include_router(router_facilities)
 
 
 if __name__ == '__main__':
