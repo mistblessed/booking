@@ -13,8 +13,8 @@ router_rooms = APIRouter(prefix='/hotels', tags=['Комнаты'])
 async def get_all_rooms(
                 hotel_id: int, 
                 db: DBDep,
-                date_from: date = Query(example="2026-06-20"),
-                date_to: date = Query(example="2026-06-28"),
+                date_from: date = Query(examples={"example": {"value": "2026-06-20"}}),
+                date_to: date = Query(examples={"example": {"value": "2026-06-28"}}),
                 ):
     rooms_data = await db.rooms.get_filtered_by_time(hotel_id=hotel_id, date_from=date_from, date_to=date_to)
     return {'data': rooms_data}

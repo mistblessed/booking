@@ -1,17 +1,16 @@
 from datetime import date
 
-from pydantic import BaseModel
-from sqlalchemy import select, insert
-from sqlalchemy.orm import selectinload, joinedload
+from sqlalchemy import select
+from sqlalchemy.orm import joinedload
 
+from src.repositories.mappers.mappers import RoomDataMapper, RoomDataWithRelsMapper
 from src.repositories.utils import rooms_ids_for_booking
 from src.repositories.base import BaseRepository
 from src.models.rooms import RoomsORM
-from src.schemas.rooms import Rooms, RoomsWithRels
 
 class RoomsRepository(BaseRepository):
     model = RoomsORM
-    schema = Rooms
+    mapper = RoomDataMapper
 
     async def get_all(self, hotel_id):
         quary = select(self.model).filter_by(hotel_id=hotel_id)
@@ -45,7 +44,7 @@ class RoomsRepository(BaseRepository):
             .filter(RoomsORM.id.in_(rooms_ids_to_get))
         )
         result = await self.session.execute(quary)     
-        return [RoomsWithRels.model_validate(row) for row in result.unique().scalars().all()]
+        return [RoomDataWithRelsMapper.map_to_domain_entity(row) for row in result.unique().scalars().all()]
     
     async def get_one_or_none(self, **filter_by):
         quary = (select(self.model)
@@ -55,4 +54,4 @@ class RoomsRepository(BaseRepository):
         row = result.scalars().unique().one_or_none()
         if row is None:
             return None
-        return RoomsWithRels.model_validate(row)
+        return RoomDataWithRelsMapper.map_to_domain_entity(row)

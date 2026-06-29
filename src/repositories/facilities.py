@@ -1,17 +1,18 @@
 from sqlalchemy import delete, insert, select
 
+from src.repositories.mappers.mappers import FacilitiesDataMapper
 from src.repositories.base import BaseRepository
 from src.models.facilities import FacilitiesORM, RoomsFacilitiesORM
 from src.schemas.facilities import Facilities, RoomsFacilities
 
 class FacilitiesRepisitory(BaseRepository):
     model = FacilitiesORM
-    schema = Facilities
+    mapper = FacilitiesDataMapper
 
 
 class RoomsFacilitiesRepisitory(BaseRepository):
     model = RoomsFacilitiesORM
-    schema = RoomsFacilities
+    mapper = FacilitiesDataMapper
 
     async def set_room_facilities(self, room_id: int, facilities_its: list[int]):
         query=(

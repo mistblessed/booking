@@ -14,8 +14,8 @@ async def get_hotels(
             db: DBDep,
             location: str | None = Query(None, description='Адрес отеля'),
             title: str | None = Query(None, description="Название отеля"),
-            date_from: date = Query(example="2026-06-20"),
-            date_to: date = Query(example="2026-06-28"),
+            date_from: date = Query(examples={"example": {"value": "2026-06-20"}}),
+            date_to: date = Query(examples={"example": {"value": "2026-06-28"}}),
                ):
     per_page = pagination.per_page or 5
     return await db.hotels.get_filtered_by_time(

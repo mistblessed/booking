@@ -1,9 +1,11 @@
 from sqlalchemy import select, insert, update, delete
 from pydantic import BaseModel
 
+from src.repositories.mappers.base import DataMapper
+
 class BaseRepository:
-    schema: BaseModel = None
     model = None
+    mapper: DataMapper = None
 
     def __init__(self, session):
         self.session = session
@@ -15,7 +17,7 @@ class BaseRepository:
             .filter_by(**filter_by)
         )
         result = await self.session.execute(quary)     
-        return [self.schema.model_validate(row) for row in result.scalars().all()]
+        return [self.mapper.map_to_domain_entity(row) for row in result.scalars().all()]
 
     async def get_all(self, *args, **kwargs):
         return await self.get_filtered()
@@ -27,7 +29,7 @@ class BaseRepository:
         row = result.scalars().one_or_none()
         if row is None:
             return None
-        return self.schema.model_validate(row)
+        return self.mapper.map_to_domain_entity(row)
     
     async def add(self, data: BaseModel):
         stmt = (insert(self.model)
@@ -37,7 +39,7 @@ class BaseRepository:
         row = result.scalars().one_or_none()
         if row is None:
             return None
-        return self.schema.model_validate(row)
+        return self.mapper.map_to_domain_entity(row)
     
     async def add_bulk(self, data: list[BaseModel]):
         stmt = (insert(self.model)
