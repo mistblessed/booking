@@ -1,6 +1,7 @@
 from datetime import date
 
 from fastapi import APIRouter, Body, Query
+from fastapi_cache.decorator import cache
 
 from schemas.facilities import RoomsFacilitiesAdd
 from src.schemas.rooms import RoomsADD, RoomsADDRequest, RoomsPatch, RoomsPatchRequest
@@ -10,6 +11,7 @@ router_rooms = APIRouter(prefix='/hotels', tags=['Комнаты'])
 
 @router_rooms.get('/{hotel_id}/rooms', 
                   summary='Получить все номера отеля')
+@cache(expire=20)
 async def get_all_rooms(
                 hotel_id: int, 
                 db: DBDep,
@@ -21,6 +23,7 @@ async def get_all_rooms(
     
 @router_rooms.get('/{hotels_id}/rooms/{rooms_id}', 
                   summary="Получить конкретный номер")
+@cache(expire=20)
 async def get_one_room(hotels_id: int, 
                        rooms_id: int, 
                        db: DBDep):

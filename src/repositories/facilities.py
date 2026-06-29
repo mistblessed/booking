@@ -3,7 +3,6 @@ from sqlalchemy import delete, insert, select
 from src.repositories.mappers.mappers import FacilitiesDataMapper
 from src.repositories.base import BaseRepository
 from src.models.facilities import FacilitiesORM, RoomsFacilitiesORM
-from src.schemas.facilities import Facilities, RoomsFacilities
 
 class FacilitiesRepisitory(BaseRepository):
     model = FacilitiesORM

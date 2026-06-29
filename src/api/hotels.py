@@ -1,6 +1,7 @@
 from datetime import date
 
 from fastapi import Query, APIRouter
+from fastapi_cache.decorator import cache
 
 from src.schemas.hotels import HotelAdd, HotelPATCH
 from src.schemas.dependencies import DBDep, PaginationDep
@@ -9,6 +10,7 @@ from src.schemas.dependencies import DBDep, PaginationDep
 router_hotels = APIRouter(prefix='/hotels', tags=['Отели'])
 
 @router_hotels.get('', summary='Вывести отель/отели')
+@cache(expire=10)
 async def get_hotels(
             pagination: PaginationDep,
             db: DBDep,
