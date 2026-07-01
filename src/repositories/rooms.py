@@ -15,7 +15,7 @@ class RoomsRepository(BaseRepository):
     async def get_all(self, hotel_id):
         quary = select(self.model).filter_by(hotel_id=hotel_id)
         result = await self.session.execute(quary)     
-        return [self.schema.model_validate(row) for row in result.scalars().all()]
+        return [RoomDataMapper.map_to_domain_entity(row) for row in result.scalars().all()]
     
     # async def add(self, hotel_id: int, data: BaseModel):
     #     values = data.model_dump()

@@ -31,8 +31,7 @@ async def get_hotels(
     
 
 @router_hotels.post('', summary='Добавить отель')
-async def create_hotel(hotel_data: HotelAdd, 
-                       db: DBDep):
+async def create_hotel(hotel_data: HotelAdd, db: DBDep):
     result = await db.hotels.add(hotel_data)
     await db.commit()
     return {'status': 'ok', 'data': result}
