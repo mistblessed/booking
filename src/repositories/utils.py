@@ -1,4 +1,4 @@
-from sqlalchemy import select, insert, func
+from sqlalchemy import select, func
 
 from src.models.bookings import BookingsORM
 from src.models.rooms import RoomsORM

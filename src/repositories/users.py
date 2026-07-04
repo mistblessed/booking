@@ -1,10 +1,10 @@
-from sqlalchemy import insert, select
+from sqlalchemy import select
 from pydantic import EmailStr
 
 from src.repositories.mappers.mappers import UserDataMapper
 from src.repositories.base import BaseRepository
 from src.models.users import UsersORM
-from src.schemas.users import User, UserWithHash
+from src.schemas.users import UserWithHash
 
 
 

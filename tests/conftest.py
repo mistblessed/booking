@@ -1,10 +1,9 @@
-import asyncio
+# ruff: noqa: E402
 import json
 from unittest import mock
 
 mock.patch("fastapi_cache.decorator.cache", lambda *args, **kwargs: lambda f: f).start()
 
-from fastapi import Request, Response
 import pytest
 from httpx import AsyncClient, ASGITransport
 
@@ -12,7 +11,7 @@ from src.schemas.dependencies import get_db
 from src.schemas.rooms import RoomsADD
 from src.schemas.hotels import HotelAdd
 from src.database import Base
-from src.models import *
+from src.models import * # noqa
 from src.database import engine_null_pool
 from src.config import settings
 from src.main import app

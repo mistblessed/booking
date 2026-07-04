@@ -55,7 +55,7 @@ async def delete_room(hotels_id, room_id, db: DBDep):
     return {'success': 'ok'}
     
 @router_rooms.patch('/{hotels_id}/rooms/{room_id}', summary='Изменить часть комнаты')
-async def edit_full_room(hotels_id: int, 
+async def edit_part_room(hotels_id: int, 
                          room_id: int, 
                          room_data: RoomsPatchRequest, 
                          db: DBDep):

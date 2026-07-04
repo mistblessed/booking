@@ -13,7 +13,7 @@ class RoomsORM(Base):
     price: Mapped[int]
     quantity: Mapped[int] 
 
-    facilities: Mapped[list['FacilitiesORM']] = relationship(
+    facilities: Mapped[list['FacilitiesORM']] = relationship( # noqa
         back_populates='rooms',
         secondary='rooms_facilities',
 

@@ -1,7 +1,7 @@
 from sqlalchemy.ext.hybrid import hybrid_property
 from datetime import date, datetime
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import ForeignKey, String, func
+from sqlalchemy import ForeignKey, func
 from src.database import Base
 
 class BookingsORM(Base):

@@ -2,7 +2,6 @@
 import asyncio
 
 from PIL import Image
-import os
 from pathlib import Path
 
 from time import sleep
