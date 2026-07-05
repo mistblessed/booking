@@ -7,7 +7,6 @@ from src.models.users import UsersORM
 from src.schemas.users import UserWithHash
 
 
-
 class UsersRepository(BaseRepository):
     model = UsersORM
     mapper = UserDataMapper
@@ -17,7 +16,3 @@ class UsersRepository(BaseRepository):
         result = await self.session.execute(quary)
         row = result.scalars().one_or_none()
         return UserWithHash.model_validate(row)
-    
-    
-
-

@@ -1,5 +1,3 @@
-
-
 from src.models.facilities import FacilitiesORM
 from src.schemas.facilities import Facilities
 from src.models.bookings import BookingsORM
@@ -17,21 +15,26 @@ class HotelDataMapper(DataMapper):
     db_model = HotelsORM
     schema = Hotel
 
+
 class RoomDataMapper(DataMapper):
     db_model = RoomsORM
     schema = Rooms
+
 
 class RoomDataWithRelsMapper(DataMapper):
     db_model = RoomsORM
     schema = RoomsWithRels
 
+
 class UserDataMapper(DataMapper):
     db_model = UsersORM
     schema = User
 
+
 class BookingDataMapper(DataMapper):
     db_model = BookingsORM
     schema = Booking
+
 
 class FacilitiesDataMapper(DataMapper):
     db_model = FacilitiesORM

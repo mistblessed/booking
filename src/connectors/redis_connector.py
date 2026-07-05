@@ -1,4 +1,8 @@
-from redis.asyncio import Redis 
+import logging
+
+from redis.asyncio import Redis
+
+
 
 class RedisManager:
     def __init__(self, host: str, port: int):
@@ -7,18 +11,20 @@ class RedisManager:
         self.redis = None
 
     async def connect(self):
+        logging.info("Подключение к Redis")
         self.redis = await Redis(host=self.host, port=self.port)
-    
-    async def set(self, key:str, value: str, expire: int = None):
+        logging.info("Подключеноы к Redis")
+
+    async def set(self, key: str, value: str, expire: int = None):
         if expire:
             await self.redis.set(key, value, expire)
         else:
             await self.redis.set(key, value)
 
-    async def get(self, key:str):
+    async def get(self, key: str):
         return await self.redis.get(key)
-    
-    async def delete(self, key:str):
+
+    async def delete(self, key: str):
         await self.redis.delete(key)
 
     async def close(self):
