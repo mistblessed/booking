@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field
 
-from schemas.facilities import Facilities
+from src.schemas.facilities import Facilities
 
 
 class RoomsADDRequest(BaseModel):

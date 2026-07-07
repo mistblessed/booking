@@ -2,9 +2,9 @@ from fastapi import Depends, Query, HTTPException, Request
 from pydantic import BaseModel
 from typing import Annotated
 
-from services.auth import AuthService
+from src.services.auth import AuthService
 from src.database import session_maker
-from utils.db_manager import DBManager
+from src.utils.db_manager import DBManager
 
 
 class PaginationParams(BaseModel):

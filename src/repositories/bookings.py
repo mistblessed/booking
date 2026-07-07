@@ -5,7 +5,7 @@ from sqlalchemy import select
 
 from src.schemas.bookings import BookingADDRequest
 from src.repositories.mappers.mappers import BookingDataMapper
-from repositories.utils import rooms_ids_for_booking
+from src.repositories.utils import rooms_ids_for_booking
 from src.repositories.base import BaseRepository
 from src.models.bookings import BookingsORM
 

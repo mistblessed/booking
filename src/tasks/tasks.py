@@ -12,7 +12,6 @@ from src.database import session_maker_nullpull
 
 @celery_instance.task
 def test_task():
-    sleep(5)
     print("IM done")
 
 
